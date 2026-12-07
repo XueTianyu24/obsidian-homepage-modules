@@ -695,3 +695,193 @@ input.hm-vclip-ptime {
 .hm-vclip-modal .modal-content:focus {
   outline: none;
 }
+
+/* ── 扮演法：入戏弹窗 ──
+ * 整幅立绘铺满弹窗，字压在下半截的暗渐变上：立绘上的字固定浅色，不跟深浅主题走 */
+.hpm-ps-thumb {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover;
+  object-position: 50% 12%;
+  display: block;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+.hpm-ps-thumb.is-close {
+  transform: scale(2);
+  transform-origin: 50% 4%;
+}
+.modal.homepage-modal.hpm-ps-modal {
+  width: min(440px, 92vw);
+  min-width: 0;
+  height: min(660px, 84vh);
+  max-height: 84vh;
+  padding: 0 !important;
+  overflow: hidden;
+  border: none;
+  border-radius: 16px !important;
+  background: #12161d;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+.hpm-ps-modal .modal-header,
+.hpm-ps-modal .modal-title {
+  display: none;
+}
+.hpm-ps-modal .modal-close-button {
+  z-index: 3;
+  color: #fff;
+  opacity: 0.6;
+  background: transparent;
+}
+.hpm-ps-modal .modal-close-button:hover {
+  opacity: 1;
+}
+.hpm-ps-modal .modal-content {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.hpm-ps-img {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  object-fit: cover;
+  object-position: 50% 10%;
+  animation: hpm-ps-breathe 9s ease-in-out infinite alternate;
+}
+.hpm-ps-glyph {
+  position: absolute;
+  inset: 0 0 40% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 180px;
+  font-weight: 700;
+  opacity: 0.5;
+}
+@keyframes hpm-ps-breathe {
+  from { transform: scale(1); filter: brightness(0.94); }
+  to { transform: scale(1.035); filter: brightness(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hpm-ps-img { animation: none; }
+}
+.hpm-ps-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 13, 18, 0.35) 0%, rgba(10, 13, 18, 0) 16%,
+    rgba(10, 13, 18, 0) 42%, rgba(10, 13, 18, 0.72) 68%, rgba(10, 13, 18, 0.95) 100%);
+}
+.hpm-ps-switch {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 14px;
+  right: 52px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hpm-ps-dot {
+  cursor: pointer;
+  opacity: 0.6;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+}
+.hpm-ps-dot.is-on {
+  opacity: 1;
+  box-shadow: 0 0 0 2px #ebcb8b;
+}
+.hpm-ps-body {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 26px 26px;
+  color: #f2f0ea;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+}
+.hpm-ps-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.hpm-ps-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+.hpm-ps-scene {
+  font-size: 12px;
+  padding: 1px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.hpm-ps-quote {
+  font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STZhongsong", serif;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.hpm-ps-action {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #e2d9c2;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.hpm-ps-modal button.hpm-ps-go {
+  width: 100%;
+  height: 48px;
+  margin-top: 16px;
+  border: none;
+  border-radius: 10px;
+  background: #ebcb8b;
+  color: #23262d;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(235, 203, 139, 0.28);
+}
+.hpm-ps-modal button.hpm-ps-go:hover {
+  background: #f3d9a4;
+}
+.is-phone .modal.homepage-modal.hpm-ps-modal {
+  height: min(700px, 82vh);
+}
+/* 角色卡：宽了战绩在右边，窄了折到下面铺满一行 */
+.hpm-ps-cardwrap {
+  container-type: inline-size;
+}
+.hpm-ps-wins {
+  box-sizing: border-box;
+  flex: 1 1 248px;
+  min-width: 0;
+  max-width: 380px;
+  padding-left: 18px;
+  border-left: 1px solid;
+}
+@container (max-width: 819px) {
+  .hpm-ps-wins {
+    flex-basis: 100%;
+    max-width: none;
+    padding: 12px 0 0;
+    border-left: none;
+    border-top: 1px solid;
+  }
+}
