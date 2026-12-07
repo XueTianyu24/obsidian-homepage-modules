@@ -697,7 +697,7 @@ input.hm-vclip-ptime {
 }
 
 /* ── 扮演法：入戏弹窗 ──
- * 整幅立绘铺满弹窗，字压在下半截的暗渐变上：立绘上的字固定浅色，不跟深浅主题走 */
+ * 名场面整幅铺满弹窗，字压在下半截的暗渐变上：图上的字固定浅色，不跟深浅主题走 */
 .hpm-ps-thumb {
   width: 100% !important;
   height: 100% !important;
@@ -713,10 +713,10 @@ input.hm-vclip-ptime {
   transform-origin: 50% 4%;
 }
 .modal.homepage-modal.hpm-ps-modal {
-  width: min(440px, 92vw);
+  width: min(480px, 92vw);
   min-width: 0;
-  height: min(660px, 84vh);
-  max-height: 84vh;
+  height: min(690px, 86vh);
+  max-height: 86vh;
   padding: 0 !important;
   overflow: hidden;
   border: none;
@@ -743,6 +743,16 @@ input.hm-vclip-ptime {
   margin: 0;
   padding: 0;
   overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  touch-action: pan-y;
+}
+.hpm-ps-stage {
+  position: absolute;
+  inset: 0;
+}
+.hpm-ps-stage.is-in {
+  animation: hpm-ps-fade 0.45s ease-out;
 }
 .hpm-ps-img {
   position: absolute;
@@ -770,15 +780,21 @@ input.hm-vclip-ptime {
   from { transform: scale(1); filter: brightness(0.94); }
   to { transform: scale(1.035); filter: brightness(1.06); }
 }
+@keyframes hpm-ps-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   .hpm-ps-img { animation: none; }
+  .hpm-ps-stage.is-in,
+  .hpm-ps-quote.is-in { animation: none; }
 }
 .hpm-ps-shade {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: linear-gradient(180deg, rgba(10, 13, 18, 0.35) 0%, rgba(10, 13, 18, 0) 16%,
-    rgba(10, 13, 18, 0) 42%, rgba(10, 13, 18, 0.72) 68%, rgba(10, 13, 18, 0.95) 100%);
+    rgba(10, 13, 18, 0) 44%, rgba(10, 13, 18, 0.74) 68%, rgba(10, 13, 18, 0.96) 100%);
 }
 .hpm-ps-switch {
   position: absolute;
@@ -799,22 +815,52 @@ input.hm-vclip-ptime {
   opacity: 1;
   box-shadow: 0 0 0 2px #ebcb8b;
 }
+/* 两边的翻页箭头：常显、淡一点，悬停再亮 */
+.hpm-ps-nav {
+  position: absolute;
+  z-index: 2;
+  top: 34%;
+  width: 36px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  line-height: 1;
+  color: #fff;
+  opacity: 0.55;
+  background: rgba(10, 13, 18, 0.28);
+  cursor: pointer;
+  transition: opacity 0.12s, background 0.12s;
+}
+.hpm-ps-nav:hover {
+  opacity: 1;
+  background: rgba(10, 13, 18, 0.5);
+}
+.hpm-ps-nav.is-prev {
+  left: 0;
+  border-radius: 0 10px 10px 0;
+}
+.hpm-ps-nav.is-next {
+  right: 0;
+  border-radius: 10px 0 0 10px;
+}
 .hpm-ps-body {
   position: absolute;
   z-index: 1;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 0 26px 26px;
+  padding: 0 26px 18px;
   color: #f2f0ea;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
 }
 .hpm-ps-who {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
+  margin-bottom: 9px;
 }
 .hpm-ps-name {
   font-size: 15px;
@@ -825,9 +871,15 @@ input.hm-vclip-ptime {
   font-size: 12px;
   padding: 1px 9px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ebcb8b;
+  border: 1px solid rgba(235, 203, 139, 0.55);
+}
+.hpm-ps-when {
+  font-size: 12px;
+  color: #d8d4ca;
 }
 .hpm-ps-quote {
+  min-height: 1.5em;
   font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STZhongsong", serif;
   font-size: 25px;
   font-weight: 700;
@@ -836,52 +888,136 @@ input.hm-vclip-ptime {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-.hpm-ps-action {
-  margin-top: 8px;
+.hpm-ps-quote.is-in {
+  animation: hpm-ps-fade 0.35s ease-out;
+}
+.hpm-ps-hint {
+  min-height: 16px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: #c9c4b8;
+}
+.hpm-ps-pager {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+}
+.hpm-ps-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+.hpm-ps-pip.is-on {
+  width: 22px;
+  border-radius: 4px;
+  background: #ebcb8b;
+}
+/* 当前主线：看完知道该干啥 */
+.hpm-ps-focus {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  text-shadow: none;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.hpm-ps-focus:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.hpm-ps-focus-k {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ebcb8b;
+}
+.hpm-ps-focus-v {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hpm-ps-focus-t {
   font-size: 13.5px;
-  line-height: 1.6;
-  color: #e2d9c2;
-  white-space: pre-line;
+  font-weight: 700;
+  color: #f2f0ea;
   overflow-wrap: anywhere;
 }
-.hpm-ps-modal button.hpm-ps-go {
-  width: 100%;
-  height: 48px;
-  margin-top: 16px;
-  border: none;
-  border-radius: 10px;
-  background: #ebcb8b;
-  color: #23262d;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  box-shadow: 0 4px 18px rgba(235, 203, 139, 0.28);
-}
-.hpm-ps-modal button.hpm-ps-go:hover {
-  background: #f3d9a4;
+.hpm-ps-focus-n {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #d8d4ca;
+  overflow-wrap: anywhere;
 }
 .is-phone .modal.homepage-modal.hpm-ps-modal {
-  height: min(700px, 82vh);
+  height: min(720px, 84vh);
 }
-/* 角色卡：宽了战绩在右边，窄了折到下面铺满一行 */
-.hpm-ps-cardwrap {
-  container-type: inline-size;
+.is-phone .hpm-ps-quote {
+  font-size: 21px;
 }
-.hpm-ps-wins {
-  box-sizing: border-box;
-  flex: 1 1 248px;
-  min-width: 0;
-  max-width: 380px;
-  padding-left: 18px;
-  border-left: 1px solid;
+.is-phone .hpm-ps-body {
+  padding: 0 20px 16px;
 }
-@container (max-width: 819px) {
-  .hpm-ps-wins {
-    flex-basis: 100%;
-    max-width: none;
-    padding: 12px 0 0;
-    border-left: none;
-    border-top: 1px solid;
-  }
+/* 扮演法页：名场面一格一张竖图，名字压在图下沿 */
+.hpm-ps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 10px;
+}
+.hpm-ps-tile {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.hpm-ps-tile .hpm-ps-thumb {
+  transition: transform 0.25s;
+}
+.hpm-ps-tile:hover .hpm-ps-thumb {
+  transform: scale(1.04);
+}
+.hpm-ps-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 26px 10px 8px;
+  color: #f2f0ea;
+  background: linear-gradient(180deg, rgba(10, 13, 18, 0) 0%, rgba(10, 13, 18, 0.88) 100%);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+.hpm-ps-cap-t {
+  font-size: 13px;
+  font-weight: 700;
+}
+.hpm-ps-cap-s {
+  margin-top: 1px;
+  font-size: 11px;
+  color: #d8d4ca;
+}
+.hpm-ps-tile-edit {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #fff;
+  background: rgba(10, 13, 18, 0.45);
+  opacity: 0.75;
+}
+.hpm-ps-tile-edit:hover {
+  opacity: 1;
+  background: rgba(10, 13, 18, 0.7);
 }
