@@ -322,10 +322,14 @@ input.hpm-ph.hpm-wk-hint::placeholder {
     display: block;
   }
 }
-/* 手机竖屏：四格挤一行会把累计截成「5,527 …」，纪录（两行字最长）单独占一行 */
+/* 手机竖屏：四格挤一行会把累计截成「5,527 …」，纪录（两行字最长）单独占一行；
+   累计那格略宽、大数字小一号，「6,577 次」「1小时8分」都写得全 */
 @container (max-width: 439px) {
+  .hpm-wo-ex-total > .hpm-wo-ex-lbl + div {
+    font-size: 14px !important;
+  }
   .hpm-wo-ex-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.12fr) repeat(2, minmax(0, 1fr));
     grid-template-areas:
       "name name trend"
       "total recent last"
