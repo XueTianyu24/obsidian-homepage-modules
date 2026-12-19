@@ -238,6 +238,14 @@ input.hpm-ph.hpm-wk-hint::placeholder {
   border-color: var(--interactive-accent);
 }
 
+/* 健身日记：徒手的组平时不显示空的 kg，光标进到这格再出现（要补重量时点一下格子） */
+.hpm-wk-set.hpm-wk-nokg:not(:focus-within) .hpm-wk-kg {
+  display: none;
+}
+.hpm-wk-set.hpm-wk-nokg:not(:focus-within) input[data-kind="reps"] {
+  width: 24px !important; /* 压过组格输入框的行内宽度；三位数刚好放下 */
+}
+
 /* 健身日记「记录流水」一行的宽 / 窄两种布局，用容器查询而不是 JS 量宽度：
    手机、分栏、旋转、拖窗口都自动跟着走，不用重绘。
    宽：日期 | 摘要 | 合计 | ▸ 一行；窄（容器 < 520px）：日期 …… 合计 ▸ 一行，摘要独占第二行。
