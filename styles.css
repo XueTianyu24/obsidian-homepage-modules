@@ -96,6 +96,8 @@ textarea.homepage-ml-input {
   box-shadow: none;
   white-space: pre-wrap;
 }
+/* 占位字写着怎么用（回车添加、开头写时刻…），用看得清的灰；比正文淡一点好区分 */
+textarea.homepage-ml-input::placeholder { color: var(--text-muted); opacity: 0.8; }
 /* 条目里出现多行时（markMlRow），行内的勾选框 / 色点 / 按钮改成贴第一行，不再上下居中 */
 .homepage-ml-row { align-items: flex-start !important; }
 .homepage-ml-row > * { margin-top: 2px; }
@@ -273,22 +275,164 @@ input.hpm-ph.hpm-wk-hint::placeholder {
   }
 }
 
-/* 待办汇总四象限：宽时 2×2，窄（容器 < 560px，手机竖屏）时四格上下排成一列。
-   两列时手机上每列只剩约 150px，截止标签、色点占掉一半，待办文字被挤成一字一行。
-   门槛不能再高：开万象主题时电脑 1280 宽的工作台里这块只有约 590px，两列还放得下。 */
-.hpm-todo-matrix-wrap {
-  container-type: inline-size;
+/* 待办看板的今日规划 + 待办汇总。
+   宽（≥ 980px，工作台全屏）：左栏今日规划 + 已完成 / 周期任务，右栏每日记录 + 待办汇总；
+   窄：两个栏的盒子不生效，四块按 order 上下排。 */
+.hpm-todo-top-wrap {
+  container: hpm-todo / inline-size;
+  margin-bottom: 24px;
 }
+.hpm-todo-top {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.hpm-todo-col { display: contents; }
+.hpm-todo-block { min-width: 0; }
+.hpm-todo-block:empty { display: none; }
+.hpm-todo-block.is-today { order: 1; }
+.hpm-todo-block.is-hist { order: 2; }
+.hpm-todo-block.is-pool { order: 3; }
+.hpm-todo-block.is-rest { order: 4; }
+.hpm-todo-block.is-hist:not(:empty),
+.hpm-todo-block.is-rest:not(:empty) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@container hpm-todo (min-width: 980px) {
+  .hpm-todo-top {
+    display: grid;
+    grid-template-columns: clamp(376px, 29%, 440px) minmax(0, 1fr);
+    align-items: start;
+  }
+  .hpm-todo-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+}
+
+/* 待办看板里自己按宽度变形的卡片 / 分区，和上面共用一个容器名，门槛写一份 */
+.hpm-todo-ctn { container: hpm-todo / inline-size; }
+
+/* 四象限的行：没设截止时 📅 和 × 收着，悬停才浮在行尾（收着时点不到，手机上不会误删） */
+.hpm-todo-row { position: relative; }
+.hpm-todo-hov {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--background-secondary);
+  visibility: hidden;
+}
+.hpm-todo-row:hover > .hpm-todo-hov { visibility: visible; }
+/* 触屏没有悬停：📅 常显、照常占位，× 点过这行才出来 */
+@media (hover: none) {
+  .hpm-todo-hov {
+    position: static;
+    transform: none;
+    padding: 0;
+    background: none;
+    visibility: visible;
+  }
+  .hpm-todo-row:not(:hover) > .hpm-todo-hov > :last-child { visibility: hidden; }
+  .hpm-todo-cal { opacity: 0.7 !important; } /* 盖过行内的「悬停才显」 */
+}
+
+/* 长期任务：窄处两行（名字 + 倒计时，下面日期 + 进度条），宽处并成一行 */
+.hpm-todo-lt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.hpm-todo-lt > .homepage-longterm-label { flex: 1 1 0; }
+.hpm-todo-lt-badge {
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 1px 8px;
+  text-align: center;
+}
+.hpm-todo-lt-meta {
+  order: 9;
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-left: 24px;
+  box-sizing: border-box;
+}
+
+/* 周 / 月计划：窄处目标在上、复盘在下，宽处左右两栏 */
+.hpm-todo-plan-main { min-width: 0; }
+.hpm-todo-plan-side { min-width: 0; border: 0 solid; }
+
+/* 短期目标：窄处一列，宽处两列 */
+.hpm-todo-goals { display: flex; flex-direction: column; }
+.hpm-todo-gcol { display: contents; }
+
+@container hpm-todo (min-width: 980px) {
+  .hpm-todo-lt { flex-wrap: nowrap; }
+  .hpm-todo-lt-meta {
+    order: 0;
+    flex: 0 0 56%;
+    flex-wrap: nowrap;
+    padding-left: 0;
+  }
+  .hpm-todo-lt-badge { min-width: 92px; box-sizing: border-box; }
+  .hpm-todo-plan {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .hpm-todo-plan-main:only-child { grid-column: 1 / -1; }
+  .hpm-todo-plan-side { border-left-width: 1px; }
+  .hpm-todo-goals:not(.is-single) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+    align-items: start;
+  }
+  .hpm-todo-goals:not(.is-single) > .hpm-todo-gcol {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+}
+
+/* 待办汇总四象限：左右两列各排各的（左：紧急两格 + 收集箱，右：不紧急两格），每格高度贴着内容。
+   窄（< 560px，手机竖屏）时并成一列：两列时每列只剩约 150px，待办文字被挤成一字一行。
+   门槛不能再高：开万象主题时电脑 1280 宽的工作台里这块只有约 590px，两列还放得下。 */
 .hpm-todo-matrix {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin-bottom: 12px;
+  align-items: start;
 }
-@container (max-width: 559px) {
-  .hpm-todo-matrix {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.hpm-todo-mcol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+/* 格子和收集箱的最后一行不画底线，免得和卡片下边框叠成两条 */
+.hpm-todo-cell > :last-child > :last-child { border-bottom: none !important; }
+@container hpm-todo (max-width: 559px) {
+  .hpm-todo-matrix { grid-template-columns: minmax(0, 1fr); }
+  .hpm-todo-mcol { display: contents; }
+  .hpm-todo-cell[data-quad="1"] { order: 1; }
+  .hpm-todo-cell[data-quad="2"] { order: 2; }
+  .hpm-todo-cell[data-quad="3"] { order: 3; }
+  .hpm-todo-cell[data-quad="4"] { order: 4; }
+  .hpm-todo-inbox { order: 5; }
 }
 
 /* 健身日记「🏋️ 动作」总览表：一行一个动作。
