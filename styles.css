@@ -54,6 +54,159 @@ body:not(.is-ios):not(.is-android) input[type="date"]:not([disabled="true"]) {
   max-width: 96vw;
 }
 
+/* ── 日记 ── */
+.hpm-dy-card {
+  background: color-mix(in srgb, var(--text-normal) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-normal) 10%, transparent);
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin-bottom: 12px;
+}
+.hpm-dy-cardtitle { font-size: 13px; font-weight: 600; color: var(--text-normal); margin-bottom: 6px; }
+/* 还没写总结：标题和提示一行 */
+.hpm-dy-card.is-empty { display: flex; align-items: baseline; gap: 12px; padding: 7px 16px; }
+.hpm-dy-card.is-empty > .hpm-dy-cardtitle { margin: 0; flex-shrink: 0; }
+.hpm-dy-card.is-empty > :last-child { flex: 1; min-width: 0; }
+
+/* 一条数字：每格「标签 数 补充」 */
+.hpm-dy-stats {
+  container: hpm-dy-stats / inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  background: color-mix(in srgb, var(--text-normal) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-normal) 10%, transparent);
+  border-radius: 10px;
+  padding: 9px 0;
+  margin-bottom: 12px;
+}
+.hpm-dy-stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 9px;
+  padding: 0 16px;
+  min-width: 0;
+}
+.hpm-dy-stat + .hpm-dy-stat { border-left: 1px solid color-mix(in srgb, var(--text-normal) 10%, transparent); }
+.hpm-dy-stat-label,
+.hpm-dy-stat-sub { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.hpm-dy-stat-val { font-size: 18px; font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* 笔记里：一格放不下一行，统一成上面标签、下面数字 */
+@container hpm-dy-stats (max-width: 760px) {
+  .hpm-dy-stat { padding: 0 11px; column-gap: 6px; align-content: flex-start; }
+  .hpm-dy-stat-label { flex-basis: 100%; }
+}
+.is-phone .hpm-dy-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
+.is-phone .hpm-dy-stat { padding: 0 12px; }
+.is-phone .hpm-dy-stat:nth-child(odd) { border-left: none; }
+
+/* 数字格：type=number 的上下小箭头悬停时会占掉十几像素，把数字挤没 */
+input.hpm-dy-num::-webkit-inner-spin-button,
+input.hpm-dy-num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+/* 没填的格子，单位跟着提示字一起淡下去 */
+input.hpm-dy-num:placeholder-shown + span { opacity: .6; }
+/* 提示字：要看得见，又得和写进去的字分得开（nord 里 --text-muted 和正文几乎一样） */
+input.hpm-dy-num::placeholder,
+textarea.hpm-dy-add::placeholder { color: color-mix(in srgb, var(--text-muted) 58%, transparent); opacity: 1; }
+
+/* ── 日记的挑战 ── */
+.hpm-ch {
+  background: color-mix(in srgb, var(--text-normal) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-normal) 10%, transparent);
+  border-radius: 12px;
+  padding: 14px 16px 12px;
+  margin-bottom: 12px;
+}
+.hpm-ch-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 12px; }
+.hpm-ch-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; flex: 1 1 260px; min-width: 0; }
+.hpm-ch-name { font-size: 18px; font-weight: 700; color: var(--text-normal); }
+.hpm-ch-when { font-size: 13px; color: var(--text-muted); }
+.hpm-ch-score { display: flex; align-items: baseline; gap: 12px; }
+.hpm-ch-line { font-size: 13px; color: var(--text-muted); }
+.hpm-ch-line.is-ok { color: #a3be8c; font-weight: 600; }
+.hpm-ch-num { font-size: 14px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hpm-ch-done { font-size: 26px; font-weight: 700; line-height: 1; color: #a3be8c; }
+.hpm-ch-edit { cursor: pointer; color: var(--text-muted); padding: 0 4px; border-radius: 4px; }
+.hpm-ch-edit:hover { color: #88c0d0; }
+
+.hpm-ch-grid { container: hpm-ch-grid / inline-size; display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); gap: 8px; }
+/* 一天一格：实心 = 自己评的，虚线 = 系统判的 */
+.hpm-ch-day {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 92px;
+  padding: 8px 11px 9px;
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background .12s;
+}
+.hpm-ch-day.is-auto { border: 1.5px dashed color-mix(in srgb, var(--c) 70%, transparent); }
+.hpm-ch-day.is-self { background: color-mix(in srgb, var(--c) 30%, transparent); border-color: color-mix(in srgb, var(--c) 30%, transparent); }
+.hpm-ch-day.is-pending { border-color: color-mix(in srgb, var(--text-muted) 40%, transparent); }
+.hpm-ch-day.is-future { border: 1.5px solid color-mix(in srgb, var(--text-normal) 7%, transparent); cursor: default; }
+.hpm-ch-day.is-today { box-shadow: 0 0 0 2px #88c0d0; border-color: transparent; }
+.hpm-ch-day:not(.is-future):hover { background: color-mix(in srgb, var(--c) 18%, transparent); }
+.hpm-ch-day.is-self:hover { background: color-mix(in srgb, var(--c) 42%, transparent); }
+.hpm-ch-day:focus-visible,
+.hpm-ch-edit:focus-visible,
+.hpm-ch-chip:focus-visible { outline: 2px solid #88c0d0; outline-offset: 2px; }
+.hpm-ch-date { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.hpm-ch-md { font-weight: 600; font-variant-numeric: tabular-nums; }
+.is-today > .hpm-ch-date { color: #88c0d0; font-weight: 600; }
+.is-future > .hpm-ch-date { opacity: .65; }
+.hpm-ch-verdict { display: flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 16px; font-weight: 700; line-height: 1.35; color: var(--text-normal); white-space: nowrap; }
+.is-auto > .hpm-ch-verdict { color: var(--c); font-weight: 600; }
+.hpm-ch-why,
+.hpm-ch-fact { font-size: 12px; line-height: 1.5; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hpm-ch-why.is-mine { color: var(--text-normal); white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.hpm-ch-rule { margin-top: 10px; font-size: 12px; line-height: 1.6; color: var(--text-muted); }
+/* 笔记里、手机上：格子窄，只留日期和结论 */
+@container hpm-ch-grid (max-width: 760px) {
+  .hpm-ch-day { min-height: 0; padding: 6px 6px 7px; }
+  .hpm-ch-date { font-size: 11px; gap: 2px; }
+  .hpm-ch-why, .hpm-ch-why.is-mine, .hpm-ch-fact { display: none; }
+  .hpm-ch-verdict { font-size: 13px; gap: 3px; margin-top: 3px; }
+}
+@container hpm-ch-grid (max-width: 520px) {
+  .hpm-ch-day { padding: 5px 2px 6px; text-align: center; }
+  .hpm-ch-date { flex-direction: column; align-items: center; gap: 0; font-size: 11px; }
+  .hpm-ch-verdict { flex-direction: column; justify-content: center; gap: 0; font-size: 12px; }
+}
+.is-phone .hpm-ch { padding: 12px 11px; }
+.is-phone .hpm-ch-grid { gap: 5px; }
+
+.hpm-ch-empty { text-align: center; padding: 34px 20px; }
+.hpm-ch-empty > .hpm-ch-when { max-width: 460px; margin: 8px auto 16px; line-height: 1.7; }
+.hpm-ch-whys { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 13px; line-height: 1.6; margin-bottom: 8px; }
+.hpm-ch-whyday { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.hpm-ch-note { font-size: 12px; line-height: 1.7; color: var(--text-muted); margin-top: 14px; }
+.hpm-ch-note.is-bad { color: #d08770; }
+
+/* 新建挑战、写理由的弹窗 */
+.hpm-ch-modal { width: 480px; max-width: 94vw; }
+.hpm-ch-form { display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: center; }
+.hpm-ch-label { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+.hpm-ch-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.hpm-ch-word { font-size: 13px; color: var(--text-normal); }
+.hpm-ch-chip {
+  font-size: 13px; padding: 3px 12px; border-radius: 8px; cursor: pointer; user-select: none;
+  color: var(--text-muted); border: 1px solid var(--background-modifier-border);
+}
+.hpm-ch-chip.is-on { color: var(--text-normal); font-weight: 600; border-color: #a3be8c; background: #a3be8c2e; }
+.hpm-ch-modal input.hpm-ch-input { height: 32px; font-family: inherit; font-size: 14px; color: var(--text-normal); background: transparent; border: 1px solid var(--background-modifier-border); border-radius: 8px; padding: 0 10px; box-shadow: none; }
+.hpm-ch-modal input.hpm-ch-input:focus { border-color: #88c0d0; }
+.hpm-ch-modal input.hpm-ch-input::placeholder,
+.hpm-ch-modal textarea.hpm-ch-whyinp::placeholder { color: color-mix(in srgb, var(--text-muted) 58%, transparent); opacity: 1; }
+.hpm-ch-modal input.hpm-ch-input.is-num { width: 58px; text-align: center; }
+.hpm-ch-modal input.hpm-ch-nameinp { width: 100%; }
+.hpm-ch-modal textarea.hpm-ch-whyinp { width: 100%; box-sizing: border-box; padding: 8px 10px; font-size: 14px; line-height: 1.6; border: 1px solid var(--background-modifier-border); border-radius: 8px; }
+.is-phone .hpm-ch-modal input.hpm-ch-input,
+.is-phone .hpm-ch-modal textarea.hpm-ch-whyinp { font-size: 16px; }
+.hpm-ch-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.hpm-ch-del { margin-right: auto; }
+
 /* 项目日志「项目须知」内嵌 Markdown 渲染：收紧卡片内首尾与块间距 */
 .homepage-note-md > *:first-child { margin-top: 0; }
 .homepage-note-md > *:last-child { margin-bottom: 0; }
@@ -64,7 +217,10 @@ body:not(.is-ios):not(.is-android) input[type="date"]:not([disabled="true"]) {
 .homepage-note-md h2,
 .homepage-note-md h3,
 .homepage-note-md h4 { margin: 0.5em 0 0.3em; }
-.homepage-note-md ul.contains-task-list { padding-left: 0.6em; }
+/* 勾选框靠 -1.5 倍框宽的负左边距挂在文字左边，列表缩进要给足，不然工作台里框会冒出卡片。
+   笔记阅读视图另给每个列表项加了约 23px 左边距（工作台里没有），归零，两处才一样 */
+.homepage-note-md ul.contains-task-list { padding-left: calc(var(--checkbox-size, 16px) * 1.5); }
+.homepage-note-md ul.contains-task-list > li.task-list-item { margin-inline-start: 0; }
 
 /* 人生体系「详细心法」：笔记里的各级标题按卡片字号收小，不撑成正文大标题 */
 .homepage-note-md.hp-compass-detail h1,
